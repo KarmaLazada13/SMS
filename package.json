@@ -1,0 +1,15 @@
+{
+  "name": "sms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hệ thống Quản lý Sinh viên — tiện ích chạy cả backend và frontend",
+  "scripts": {
+    "setup": "npm install && npm --prefix backend install && npm --prefix frontend install && npm --prefix backend run setup",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "test": "npm --prefix backend run test:all && npm --prefix frontend test",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
