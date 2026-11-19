@@ -1,0 +1,145 @@
+// SQLite không hỗ trợ enum native → các trường vai trò/trạng thái lưu dạng String,
+// giá trị hợp lệ được kiểm tra ở tầng ứng dụng (xem src/common/constants.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String // ADMIN | LECTURER | STUDENT
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  student      Student?
+  lecturer     Lecturer?
+
+  @@map("users")
+}
+
+model Class {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  cohort    String
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  students  Student[]
+
+  @@map("classes")
+}
+
+model Student {
+  id          String       @id @default(uuid())
+  studentCode String       @unique @map("student_code")
+  fullName    String       @map("full_name")
+  dob         DateTime
+  gender      String // MALE | FEMALE | OTHER
+  phone       String?
+  address     String?
+  classId     String       @map("class_id")
+  class       Class        @relation(fields: [classId], references: [id])
+  userId      String       @unique @map("user_id")
+  user        User         @relation(fields: [userId], references: [id])
+  status      String       @default("ACTIVE") // ACTIVE | SUSPENDED | GRADUATED
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  deletedAt   DateTime?    @map("deleted_at")
+  enrollments Enrollment[]
+
+  @@map("students")
+}
+
+model Lecturer {
+  id           String          @id @default(uuid())
+  lecturerCode String          @unique @map("lecturer_code")
+  fullName     String          @map("full_name")
+  degree       String?
+  userId       String          @unique @map("user_id")
+  user         User            @relation(fields: [userId], references: [id])
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  sections     CourseSection[]
+
+  @@map("lecturers")
+}
+
+model Semester {
+  id        String          @id @default(uuid())
+  code      String          @unique
+  startDate DateTime        @map("start_date")
+  endDate   DateTime        @map("end_date")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  sections  CourseSection[]
+
+  @@map("semesters")
+}
+
+model Course {
+  id        String          @id @default(uuid())
+  code      String          @unique
+  name      String
+  credits   Int
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+  sections  CourseSection[]
+
+  @@map("courses")
+}
+
+model CourseSection {
+  id            String       @id @default(uuid())
+  sectionCode   String       @unique @map("section_code")
+  courseId      String       @map("course_id")
+  course        Course       @relation(fields: [courseId], references: [id])
+  semesterId    String       @map("semester_id")
+  semester      Semester     @relation(fields: [semesterId], references: [id])
+  lecturerId    String?      @map("lecturer_id")
+  lecturer      Lecturer?    @relation(fields: [lecturerId], references: [id])
+  capacity      Int
+  enrolledCount Int          @default(0) @map("enrolled_count")
+  gradesLockedAt DateTime?   @map("grades_locked_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  enrollments   Enrollment[]
+
+  @@map("course_sections")
+}
+
+model Enrollment {
+  id              String        @id @default(uuid())
+  studentId       String        @map("student_id")
+  student         Student       @relation(fields: [studentId], references: [id])
+  sectionId       String        @map("section_id")
+  section         CourseSection @relation(fields: [sectionId], references: [id])
+  status          String        @default("ENROLLED") // ENROLLED | DROPPED
+  attendanceScore Float?        @map("attendance_score")
+  midterm         Float?
+  final           Float?
+  total10         Float?        @map("total_10")
+  gradeLetter     String?       @map("grade_letter")
+  grade4          Float?        @map("grade_4")
+  lockedAt        DateTime?     @map("locked_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@unique([studentId, sectionId])
+  @@map("enrollments")
+}
+
+// Thang quy đổi điểm — cấu hình trong DB, không hard-code.
+model GradeScale {
+  id       String @id @default(uuid())
+  letter   String @unique
+  minScore Float  @map("min_score") // điểm hệ 10 tối thiểu (≥ min)
+  grade4   Float  @map("grade_4")
+
+  @@map("grade_scales")
+}
