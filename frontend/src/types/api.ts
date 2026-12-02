@@ -53,6 +53,22 @@ export interface Student {
   class: { id: string; code: string };
 }
 
+export interface Section {
+  id: string;
+  sectionCode: string;
+  semesterCode: string;
+  capacity: number;
+  enrolledCount: number;
+}
+
+export interface Course {
+  id: string;
+  code: string;
+  name: string;
+  credits: number;
+  section: Section | null;
+}
+
 export interface ApiError {
   statusCode: number;
   error: string;
