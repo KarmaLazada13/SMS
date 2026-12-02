@@ -69,6 +69,14 @@ export interface Course {
   section: Section | null;
 }
 
+export interface Enrollment {
+  id: string;
+  sectionId: string;
+  status: string;
+  createdAt: string;
+  student: { id: string; studentCode: string; fullName: string; classCode: string };
+}
+
 export interface ApiError {
   statusCode: number;
   error: string;

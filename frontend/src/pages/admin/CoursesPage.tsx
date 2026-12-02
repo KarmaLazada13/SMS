@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, UserPlus } from 'lucide-react';
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import { CourseFormDialog } from './CourseFormDialog';
 
 /** US04 — Danh sách học phần, thêm / sửa bằng hộp thoại (Admin). */
 export function CoursesPage() {
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState<{ course: Course | null } | null>(null);
   const [success, setSuccess] = useState<string>();
 
@@ -68,7 +70,11 @@ export function CoursesPage() {
               )}
               {courses.data?.data.map((c) => (
                 <tr key={c.id} className="border-b last:border-0">
-                  <td className="px-4 py-3 font-medium">{c.code}</td>
+                  <td className="px-4 py-3 font-medium">
+                    <Link to={`/admin/courses/${c.id}`} className="text-primary hover:underline">
+                      {c.code}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3">{c.name}</td>
                   <td className="px-4 py-3">{c.credits}</td>
                   <td className="px-4 py-3">
@@ -77,10 +83,19 @@ export function CoursesPage() {
                   <td className="px-4 py-3">
                     {c.section ? `${c.section.enrolledCount}/${c.section.capacity}` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <Button size="sm" variant="outline" onClick={() => openDialog(c)}>
-                      <Pencil className="h-3 w-3" aria-hidden /> Sửa
-                    </Button>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" variant="outline" onClick={() => openDialog(c)}>
+                        <Pencil className="h-3 w-3" aria-hidden /> Sửa
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => navigate(`/admin/courses/${c.id}`)}
+                      >
+                        <UserPlus className="h-3 w-3" aria-hidden /> Ghi danh
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
