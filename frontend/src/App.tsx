@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { RequireAuth, RequireRole } from '@/components/auth/RequireAuth';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CoursesPage } from '@/pages/admin/CoursesPage';
+import { StudentDetailPage } from '@/pages/admin/StudentDetailPage';
 import { StudentNewPage } from '@/pages/admin/StudentNewPage';
 import { StudentsPage } from '@/pages/admin/StudentsPage';
 import { UsersPage } from '@/pages/admin/UsersPage';
@@ -22,6 +23,7 @@ export function AppRoutes() {
             <Route path="admin/users" element={<UsersPage />} />
             <Route path="admin/students" element={<StudentsPage />} />
             <Route path="admin/students/new" element={<StudentNewPage />} />
+            <Route path="admin/students/:id" element={<StudentDetailPage />} />
             <Route path="admin/courses" element={<CoursesPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

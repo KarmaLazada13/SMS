@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { Role } from '../common/constants';
@@ -101,9 +106,18 @@ export class StudentsService {
     return toStudentView(student);
   }
 
-  /** Danh sách sinh viên, có phân trang. */
+  /** US03 — Tìm theo mã SV hoặc họ tên, có phân trang. */
   async list(q: ListStudentsQueryDto): Promise<Paginated<StudentView>> {
-    const where: Prisma.StudentWhereInput = { deletedAt: null };
+    const search = q.search?.trim();
+    const where: Prisma.StudentWhereInput = {
+      deletedAt: null,
+      ...(search && {
+        OR: [
+          { studentCode: { contains: search.toUpperCase() } },
+          { fullName: { contains: search } },
+        ],
+      }),
+    };
     const [rows, total] = await Promise.all([
       this.prisma.student.findMany({
         where,
@@ -115,5 +129,17 @@ export class StudentsService {
       this.prisma.student.count({ where }),
     ]);
     return { data: rows.map(toStudentView), meta: { page: q.page, limit: q.limit, total } };
+  }
+
+  /** US03 — Xem chi tiết 1 sinh viên. */
+  async findOne(id: string): Promise<StudentView> {
+    const s = await this.prisma.student.findFirst({
+      where: { id, deletedAt: null },
+      include: studentInclude,
+    });
+    if (!s) {
+      throw new NotFoundException({ error: 'NOT_FOUND', message: 'Không tìm thấy sinh viên' });
+    }
+    return toStudentView(s);
   }
 }

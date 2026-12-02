@@ -106,4 +106,51 @@ describe('Sinh viên (e2e)', () => {
       expect(res.status).toBe(403);
     });
   });
+
+  describe('US03 — Tìm kiếm / xem sinh viên', () => {
+    const get = (url: string, token = admin) =>
+      request(http).get(url).set('Authorization', `Bearer ${token}`);
+
+    it('tìm theo mã (không phân biệt hoa thường) → đúng SV', async () => {
+      const res = await get('/api/v1/students?search=sv002');
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0]).toMatchObject({ studentCode: 'SV002', fullName: 'Phạm Quốc Dũng' });
+    });
+
+    it('tìm theo họ tên → đúng SV; không khớp → danh sách rỗng', async () => {
+      const res = await get(`/api/v1/students?search=${encodeURIComponent('Thu Hà')}`);
+      expect(res.body.data.map((s: { studentCode: string }) => s.studentCode)).toEqual(['SV003']);
+      const none = await get('/api/v1/students?search=khongcoai');
+      expect(none.body).toEqual({ data: [], meta: { page: 1, limit: 10, total: 0 } });
+    });
+
+    it('phân trang 10 bản ghi/trang mặc định', async () => {
+      const res = await get('/api/v1/students?limit=2&page=2');
+      expect(res.body.meta).toMatchObject({ page: 2, limit: 2 });
+      expect(res.body.data[0].studentCode).toBe('SV003');
+    });
+
+    it('xem chi tiết → 200 kèm lớp, email; id không tồn tại → 404', async () => {
+      const list = await get('/api/v1/students?search=SV001');
+      const res = await get(`/api/v1/students/${list.body.data[0].id}`);
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        studentCode: 'SV001',
+        dob: '2004-03-15',
+        email: 'sv001@sms.edu.vn',
+        class: { code: 'CNTT-K20' },
+      });
+
+      const missing = await get('/api/v1/students/00000000-0000-4000-8000-000000000000');
+      expect(missing.status).toBe(404);
+      expect(missing.body.message).toBe('Không tìm thấy sinh viên');
+    });
+
+    it('Sinh viên tìm kiếm danh sách SV → 403', async () => {
+      const token = await loginAs(app, ...DEMO.student);
+      const res = await get('/api/v1/students', token);
+      expect(res.status).toBe(403);
+    });
+  });
 });
