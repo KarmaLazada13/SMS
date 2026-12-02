@@ -25,6 +25,34 @@ export interface Paginated<T> {
   meta: { page: number; limit: number; total: number };
 }
 
+export type Gender = 'MALE' | 'FEMALE' | 'OTHER';
+
+export const GENDER_LABEL: Record<Gender, string> = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+  OTHER: 'Khác',
+};
+
+export interface ClassItem {
+  id: string;
+  code: string;
+  cohort: string;
+}
+
+export interface Student {
+  id: string;
+  studentCode: string;
+  fullName: string;
+  /** YYYY-MM-DD */
+  dob: string;
+  gender: Gender;
+  phone: string | null;
+  address: string | null;
+  status: string;
+  email: string;
+  class: { id: string; code: string };
+}
+
 export interface ApiError {
   statusCode: number;
   error: string;

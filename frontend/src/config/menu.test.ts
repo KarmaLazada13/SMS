@@ -12,6 +12,12 @@ describe('US14 — menu theo vai trò', () => {
     expect(paths(role)).not.toContain('/admin/users');
   });
 
+  it('chỉ Admin thấy mục Sinh viên', () => {
+    expect(paths('ADMIN')).toContain('/admin/students');
+    expect(paths('LECTURER')).not.toContain('/admin/students');
+    expect(paths('STUDENT')).not.toContain('/admin/students');
+  });
+
   it('mọi vai trò đều có Trang chủ và Tài khoản của tôi', () => {
     for (const role of ['ADMIN', 'LECTURER', 'STUDENT'] as const) {
       expect(paths(role)).toEqual(expect.arrayContaining(['/', '/me']));

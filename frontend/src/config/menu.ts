@@ -1,4 +1,4 @@
-import { Home, UserCircle, Users, type LucideIcon } from 'lucide-react';
+import { GraduationCap, Home, UserCircle, Users, type LucideIcon } from 'lucide-react';
 import type { Role } from '@/types/api';
 
 export interface MenuItem {
@@ -15,6 +15,7 @@ export const MENU: MenuItem[] = [
   { to: '/', label: 'Trang chủ', icon: Home, roles: ALL },
   { to: '/me', label: 'Tài khoản của tôi', icon: UserCircle, roles: ALL },
   { to: '/admin/users', label: 'Quản lý tài khoản', icon: Users, roles: ['ADMIN'] },
+  { to: '/admin/students', label: 'Sinh viên', icon: GraduationCap, roles: ['ADMIN'] },
 ];
 
 /** US14 — chỉ hiện mục menu mà vai trò được phép dùng. */
