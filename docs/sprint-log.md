@@ -16,6 +16,14 @@
 
 **Tổng kiểm thử:** backend 26 test (12 unit + 14 e2e), frontend 14 test — tất cả đạt. Lint, type-check, build đều sạch.
 
+### Bổ sung vào Sprint 1 (theo yêu cầu của Product Owner)
+
+| Story | Trạng thái | Nội dung đã làm | Kiểm thử tiêu chí chấp nhận |
+|-------|-----------|----------------|-----------------------------|
+| **US01 — Tạo hồ sơ sinh viên** | Done | `POST /api/v1/students`: trong 1 `prisma.$transaction` tạo user STUDENT (email = mã SV viết thường + `@sms.edu.vn`, mật khẩu = ngày sinh `ddmmyyyy`, băm argon2) và hồ sơ SV. Mã SV tự viết HOA, trùng → 409 "Mã sinh viên đã tồn tại". `GET /classes` cho ô chọn lớp; `GET /students` (phân trang) để thấy SV vừa tạo. Trang `/admin/students/new` (Zod) → tạo xong về `/admin/students`, hiện "Tạo sinh viên thành công". Exception filter: Prisma P2002 → 409 kèm thông báo tiếng Việt theo trường bị trùng. Chỉ Admin. | `students.e2e-spec.ts` (5 test: lấy lớp, tạo thành công + đăng nhập được + có trong danh sách, trùng mã → 409, dữ liệu sai → 400, GV → 403), `StudentNewPage.test.tsx` (4 test), `menu.test.ts` (+1 test) |
+
+**Tổng kiểm thử sau khi bổ sung US01:** backend 31 test (12 unit + 19 e2e), frontend 19 test — tất cả đạt. Lint, build đều sạch.
+
 **Hạ tầng đã có:** Prisma schema đủ bảng cho cả dự án (users, classes, students, lecturers, semesters, courses, course_sections, enrollments, grade_scales) + ràng buộc CHECK `enrolled_count <= capacity`; seed 1 admin, 2 GV, 5 SV, 2 lớp, 1 học kỳ, 3 học phần, thang điểm chữ; Swagger tại `/api/docs`; lỗi chuẩn `{ statusCode, error, message }`; validate whitelist (gửi trường thừa → 400).
 
 ### Story chưa xong
