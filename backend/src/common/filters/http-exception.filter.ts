@@ -6,7 +6,31 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Response } from 'express';
+
+/** Thông báo khi vi phạm ràng buộc unique (Prisma P2002), theo bảng/trường bị trùng. */
+function uniqueConflict(e: Prisma.PrismaClientKnownRequestError): {
+  error: string;
+  message: string;
+} {
+  const meta = (e.meta ?? {}) as { target?: unknown; modelName?: string };
+  const fields = [meta.target].flat().join(',');
+  const model = meta.modelName ?? '';
+  if (model === 'Enrollment' || /student_?id/i.test(fields)) {
+    return { error: 'ALREADY_ENROLLED', message: 'Sinh viên đã được ghi danh vào học phần này' };
+  }
+  if (model === 'Student' || /student_?code/i.test(fields)) {
+    return { error: 'STUDENT_CODE_EXISTS', message: 'Mã sinh viên đã tồn tại' };
+  }
+  if (model === 'Course') {
+    return { error: 'COURSE_CODE_EXISTS', message: 'Mã học phần đã tồn tại' };
+  }
+  if (model === 'CourseSection') {
+    return { error: 'CONFLICT', message: 'Mã lớp học phần đã tồn tại' };
+  }
+  return { error: 'CONFLICT', message: 'Dữ liệu đã tồn tại' };
+}
 
 const STATUS_CODES: Record<number, string> = {
   400: 'VALIDATION_ERROR',
@@ -23,6 +47,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
+
+    if (exception instanceof Prisma.PrismaClientKnownRequestError && exception.code === 'P2002') {
+      return res
+        .status(HttpStatus.CONFLICT)
+        .json({ statusCode: 409, ...uniqueConflict(exception) });
+    }
 
     if (!(exception instanceof HttpException)) {
       this.logger.error(exception);
