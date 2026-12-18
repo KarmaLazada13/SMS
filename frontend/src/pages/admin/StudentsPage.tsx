@@ -1,30 +1,39 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { api, getErrorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import type { Paginated, Student } from '@/types/api';
 
 const LIMIT = 10;
 
-/** Danh sách sinh viên (Admin). */
+/** US03 — Tìm kiếm / xem danh sách sinh viên (Admin). */
 export function StudentsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   // Thông báo do trang khác gửi qua state (VD: "Tạo sinh viên thành công").
   const [success] = useState((location.state as { success?: string } | null)?.success);
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+
+  const onSearch = (e: FormEvent) => {
+    e.preventDefault();
+    setSearch(searchInput.trim());
+    setPage(1);
+  };
 
   // Xóa state khỏi lịch sử để F5 không hiện lại thông báo cũ.
   useEffect(() => {
     if (location.state) navigate(location.pathname, { replace: true, state: null });
   }, [location.state, location.pathname, navigate]);
 
-  const params = { page, limit: LIMIT };
+  const params = { page, limit: LIMIT, ...(search && { search }) };
   const students = useQuery({
     queryKey: ['students', params],
     queryFn: async () => (await api.get<Paginated<Student>>('/students', { params })).data,
@@ -46,6 +55,19 @@ export function StudentsPage() {
       {success && (
         <Alert className="border-emerald-300 bg-emerald-50 text-emerald-800">{success}</Alert>
       )}
+      <form onSubmit={onSearch} className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          placeholder="Tìm theo mã SV hoặc họ tên..."
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="sm:max-w-xs"
+          aria-label="Tìm theo mã SV hoặc họ tên"
+        />
+        <Button type="submit" variant="secondary">
+          <Search className="h-4 w-4" aria-hidden /> Tìm
+        </Button>
+      </form>
+
       {students.isError && <Alert>{getErrorMessage(students.error)}</Alert>}
 
       <Card>
@@ -75,7 +97,13 @@ export function StudentsPage() {
                 </tr>
               )}
               {students.data?.data.map((s) => (
-                <tr key={s.id} className="border-b last:border-0">
+                <tr
+                  key={s.id}
+                  className="cursor-pointer border-b last:border-0 hover:bg-muted/50"
+                  tabIndex={0}
+                  onClick={() => navigate(`/admin/students/${s.id}`)}
+                  onKeyDown={(e) => e.key === 'Enter' && navigate(`/admin/students/${s.id}`)}
+                >
                   <td className="px-4 py-3 font-medium">{s.studentCode}</td>
                   <td className="px-4 py-3">{s.fullName}</td>
                   <td className="px-4 py-3">{s.class.code}</td>

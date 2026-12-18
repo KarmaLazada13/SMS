@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '../common/constants';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -19,8 +19,15 @@ export class StudentsController {
     return this.students.create(dto);
   }
 
+  /** US03 — Tìm kiếm sinh viên (theo mã hoặc họ tên), phân trang. */
   @Get()
   list(@Query() q: ListStudentsQueryDto) {
     return this.students.list(q);
+  }
+
+  /** US03 — Xem chi tiết sinh viên. */
+  @Get(':id')
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.students.findOne(id);
   }
 }

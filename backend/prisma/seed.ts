@@ -88,7 +88,7 @@ async function main() {
     });
   }
 
-  await prisma.semester.create({
+  const semester = await prisma.semester.create({
     data: {
       code: 'HK1-2026',
       startDate: new Date('2026-09-01T00:00:00Z'),
@@ -104,7 +104,19 @@ async function main() {
     ],
   });
 
-  console.log('Seed xong: 1 admin, 2 giảng viên, 5 sinh viên, 3 học phần.');
+  // Mỗi học phần có sẵn 1 lớp học phần <mã>-01 ở HK1-2026, sĩ số tối đa 50.
+  for (const course of await prisma.course.findMany({ orderBy: { code: 'asc' } })) {
+    await prisma.courseSection.create({
+      data: {
+        sectionCode: `${course.code}-01`,
+        courseId: course.id,
+        semesterId: semester.id,
+        capacity: 50,
+      },
+    });
+  }
+
+  console.log('Seed xong: 1 admin, 2 giảng viên, 5 sinh viên, 3 học phần, 3 lớp học phần.');
 }
 
 main()

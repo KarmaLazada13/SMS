@@ -48,3 +48,38 @@ Không có.
 - **Điều làm tốt:** dựng schema đầy đủ ngay từ đầu nên các sprint sau không phải đổi cấu trúc nhiều; test tiêu chí chấp nhận ở cả 3 tầng (service, API, giao diện).
 - **Cần cải thiện:** chưa kiểm thử giao diện bằng trình duyệt thật (mới kiểm bằng test tự động và gọi API qua proxy) → nên tự bấm thử khi Review.
 - **Thay đổi so với kế hoạch:** thêm API `PATCH /users/:id/status` (kích hoạt/vô hiệu hóa tài khoản) để trang `/admin/users` có thao tác thực tế và để kiểm thử US14.
+
+---
+
+## Sprint 2 — Học phần, tìm kiếm sinh viên, ghi danh
+
+**Mục tiêu sprint:** Admin quản lý được học phần, tìm và xem hồ sơ sinh viên, ghi danh sinh viên vào lớp học phần (không vượt sĩ số, không ghi danh trùng).
+
+**Nhánh:** `sprint-2` (tách từ `sprint-1` sau khi bổ sung US01).
+
+### Story đã xong
+
+| Story | Trạng thái | Nội dung đã làm | Kiểm thử tiêu chí chấp nhận |
+|-------|-----------|----------------|-----------------------------|
+| **US04 — Tạo / cập nhật học phần** | Done | `GET /courses`, `GET /courses/:id`, `POST /courses`, `PATCH /courses/:id` (chỉ Admin, tín chỉ 1–10). Tạo học phần tự mở lớp `<mã>-01` ở `HK1-2026`, sĩ số 50 trong cùng transaction. Trùng mã (khi tạo hoặc sửa) → 409 "Mã học phần đã tồn tại". Trang `/admin/courses`: bảng + hộp thoại Thêm/Sửa. Seed thêm lớp IT001-01, IT002-01, IT003-01. | `courses.e2e-spec.ts` (7 test), `CoursesPage.test.tsx` (3 test), `menu.test.ts` |
+| **US03 — Tìm kiếm / xem sinh viên** | Done | `GET /students?search=&page=&limit=` (theo mã hoặc họ tên, 10/trang), `GET /students/:id` (404 nếu không có). Trang `/admin/students` có ô tìm kiếm, bảng (mã SV, họ tên, lớp, ngày sinh), nút "Thêm sinh viên"; bấm 1 dòng → `/admin/students/:id` (chỉ đọc). | `students.e2e-spec.ts` (+5 test), `StudentsPage.test.tsx` (3 test) |
+| **US07 — Ghi danh sinh viên vào học phần** | Done | `POST /enrollments`: trong 1 transaction kiểm tra còn chỗ (hết → 409 "Lớp học phần đã đủ sĩ số"), tạo enrollment, tăng `enrolled_count`. Ghi danh trùng → unique `(student_id, section_id)` → 409 "Sinh viên đã được ghi danh vào học phần này". `GET /sections/:id/enrollments`. Trang `/admin/courses/:id`: thông tin học phần, sĩ số x/50, tìm + chọn SV, nút "Ghi danh", bảng SV đã ghi danh. | `enrollments.e2e-spec.ts` (5 test), `CourseDetailPage.test.tsx` (3 test) |
+
+**Tổng kiểm thử cuối Sprint 2:** backend 48 test (12 unit + 36 e2e), frontend 29 test — tất cả đạt. Lint, build FE + BE sạch.
+
+### Story chưa xong
+
+Không có.
+
+### Lỗi gặp phải và cách khắc phục
+
+| # | Lỗi | Nguyên nhân | Cách khắc phục |
+|---|-----|-------------|----------------|
+| 1 | Tạo SV trùng mã báo lỗi ở bảng `users` (email) thay vì `students` | Tài khoản được tạo trước hồ sơ, email sinh từ mã SV nên trùng email trước | Kiểm tra trùng mã SV / email ngay trong transaction và trả 409 "Mã sinh viên đã tồn tại" |
+| 2 | Test e2e mới làm sai test cũ (đếm 8 tài khoản) | Các file test dùng chung `test.db` | Mỗi file test e2e mới tự xóa dữ liệu mình tạo ở `afterAll` |
+| 3 | Lỗi unique của Prisma (P2002) trả 500 "Lỗi hệ thống" | Exception filter chỉ xử lý `HttpException` | Filter bắt P2002 → 409 với thông báo tiếng Việt theo bảng bị trùng |
+
+### Ghi chú cho Sprint Review / Retrospective
+
+- **Demo:** Admin thêm SV → thấy trong danh sách, đăng nhập bằng tài khoản SV mới; thêm SV trùng mã → báo lỗi; tìm SV, xem chi tiết; thêm/sửa học phần, thử trùng mã; ghi danh SV vào học phần, ghi danh lại → báo trùng; SV/GV gõ URL trang Admin → bị chặn.
+- **Thay đổi so với kế hoạch:** thứ tự story theo yêu cầu PO (US01 ở Sprint 1; US04, US03, US07 ở Sprint 2), khác bảng phân sprint ban đầu trong `product-backlog.md`. Thêm `GET /courses/:id` để trang chi tiết học phần lấy dữ liệu.

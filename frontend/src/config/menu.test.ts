@@ -12,10 +12,10 @@ describe('US14 — menu theo vai trò', () => {
     expect(paths(role)).not.toContain('/admin/users');
   });
 
-  it('chỉ Admin thấy mục Sinh viên', () => {
-    expect(paths('ADMIN')).toContain('/admin/students');
-    expect(paths('LECTURER')).not.toContain('/admin/students');
-    expect(paths('STUDENT')).not.toContain('/admin/students');
+  it.each(['/admin/students', '/admin/courses'])('chỉ Admin thấy mục %s', (path) => {
+    expect(paths('ADMIN')).toContain(path);
+    expect(paths('LECTURER')).not.toContain(path);
+    expect(paths('STUDENT')).not.toContain(path);
   });
 
   it('mọi vai trò đều có Trang chủ và Tài khoản của tôi', () => {

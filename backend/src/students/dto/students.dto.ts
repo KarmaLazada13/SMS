@@ -51,4 +51,11 @@ export class CreateStudentDto {
   address?: string;
 }
 
-export class ListStudentsQueryDto extends PaginationQueryDto {}
+/** US03 — Tìm kiếm sinh viên theo mã hoặc họ tên. */
+export class ListStudentsQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Tìm theo mã SV hoặc họ tên' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100, { message: 'Từ khóa tìm kiếm tối đa 100 ký tự' })
+  search?: string;
+}
